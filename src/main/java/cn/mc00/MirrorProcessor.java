@@ -5,10 +5,15 @@ public class MirrorProcessor implements FrameProcessor {
     public String name() {
         return "MirrorProcessor";
     }
+    private  boolean enabled=true;
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
     @Override

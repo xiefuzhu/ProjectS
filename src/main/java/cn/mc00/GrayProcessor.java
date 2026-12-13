@@ -13,9 +13,15 @@ public class GrayProcessor implements FrameProcessor{
     public String name() {
         return "GrayProcessor";
     }
+    private  boolean enabled=true;
+
     @Override
     public boolean isEnabled() {
-        return true;
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
     @Override
     public PixelFrame process(PixelFrame input) throws ProcessException {
