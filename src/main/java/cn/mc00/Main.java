@@ -1,100 +1,71 @@
 package cn.mc00;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws ExecutionException, InterruptedException {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        AtomicInteger pixelFrameRandomIdGenerationAtomicInteger = new AtomicInteger(0);
+        Callable<PixelFrame> task=()->{
+            long start =System.currentTimeMillis();
+            PixelFrame random1= PixelFrame.randomFrame("random "+pixelFrameRandomIdGenerationAtomicInteger.addAndGet(1),640,480);
+            FrameProcessor grayProcessor=new GrayProcessor();
+            List<FrameProcessor> processorList=new ArrayList<>();
+            processorList.add(grayProcessor);
+            ProcessorChain processorChain =new ProcessorChain(processorList);
+            PixelFrame processedFrame= processorChain.process(random1);
+//            Thread.sleep(200);
+            long stop=System.currentTimeMillis();
+            System.out.println(Thread.currentThread().getName());
+            System.out.println("cost time: "+(stop-start)+"ms");
+            System.out.println(processedFrame.getId());
+            return processedFrame;
+        };
+        List<Future<PixelFrame>> randomPixelFrameList=new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
 
-        // 准备输入图像：两个不同颜色的像素
-        PixelFrame input = new PixelFrame(
-                "test-001",
-                2,
-                1,
-                new int[]{
-                        0xFFFF0000,  // 红色
-                        0xFF0000FF   // 蓝色
-                }
-        );
-
-        GrayProcessor gray = new GrayProcessor();
-        MirrorProcessor mirror = new MirrorProcessor();
-
-        // 创建处理链
-        ProcessorChain chain = new ProcessorChain(
-                Arrays.asList(gray, mirror)
-        );
-
-        // ========== 测试 1：灰度 + 镜像 ==========
-        System.out.println("\n========== 测试 1 ==========");
-
-        ProcessorRunner.run(
-                chain,
-                input,
-                new ConsoleCallback("灰度 + 镜像")
-        );
-
-        // ========== 测试 2：禁用镜像 ==========
-        System.out.println("\n========== 测试 2 ==========");
-
-        mirror.setEnabled(false);
-
-        ProcessorRunner.run(
-                chain,
-                input,
-                new ConsoleCallback("仅灰度")
-        );
-
-        // ========== 测试 3：加入故障处理器 ==========
-        System.out.println("\n========== 测试 3 ==========");
-
-        FailingProcessor failingProcessor = new FailingProcessor(true);
-
-        // 注意：重新创建处理链
-        // 因为 ProcessorChain 构造器使用了集合浅拷贝
-        ProcessorChain failingChain = new ProcessorChain(
-                Arrays.asList(gray, mirror, failingProcessor)
-        );
-
-        ProcessorRunner.run(
-                failingChain,
-                input,
-                new ConsoleCallback("异常传播测试")
-        );
-    }
-
-    // 测试回调
-    static class ConsoleCallback implements ProcessCallback {
-
-        private final String testName;
-
-        public ConsoleCallback(String testName) {
-            this.testName = testName;
+            randomPixelFrameList.add(pool.submit(task));
         }
 
-        @Override
-        public void onSuccess(PixelFrame output, long costNanos) {
-            System.out.println("[" + testName + "] 执行成功");
-
-            System.out.println("输出 ID：" + output.getId());
-            System.out.println("输出像素：" +
-                    Arrays.toString(output.getArgb()));
-
-            System.out.println("耗时：" + costNanos + " ns");
+        List<PixelFrame> pixelFramesList=new ArrayList<>();
+        for(Future<PixelFrame> temp :randomPixelFrameList){
+            pixelFramesList.add(temp.get());
         }
-
-        @Override
-        public void onError(String processorName, Exception error) {
-            System.out.println("[" + testName + "] 执行失败");
-
-            System.out.println("执行组件：" + processorName);
-            System.out.println("错误信息：" + error.getMessage());
-
-            if (error.getCause() != null) {
-                System.out.println("原始异常：" +
-                        error.getCause().getMessage());
+        pixelFramesList.forEach(new Consumer<PixelFrame>() {
+            @Override
+            public void accept(PixelFrame pixelFrame) {
+                System.out.println(pixelFrame.getId());
             }
-        }
+        });
+
+        Future<?> cancelFuture =pool.submit(()->
+        {
+            System.out.println(Thread.currentThread().getName());
+            System.out.println("任务开始");
+            try {
+                Thread.sleep(2000);
+                System.out.println("任务完成");
+            } catch (InterruptedException e) {
+                System.out.println("被打断");
+                Thread.currentThread().interrupt();
+            }
+        });
+        Thread.sleep(300);
+
+
+        cancelFuture.cancel(true);
+        pool.shutdown();
+        if(pool.awaitTermination(5, TimeUnit.SECONDS))pool.shutdownNow();
+
+
+
+
+
     }
 }
