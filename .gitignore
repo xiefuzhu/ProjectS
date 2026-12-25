@@ -1,0 +1,51 @@
+# Gradle
+.gradle/
+build/
+!**/gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Kotlin
+.kotlin/
+
+# Java / Build Outputs
+out/
+bin/
+target/
+*.class
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse / NetBeans / VS Code
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+.vscode/
+
+# Archives & Local Backups
+*.zip
+*.tar.gz
+*.7z
+*.rar
+
+# OS & Secrets
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+local.properties
