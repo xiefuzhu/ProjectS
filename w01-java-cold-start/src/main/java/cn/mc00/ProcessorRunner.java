@@ -14,6 +14,9 @@ public class ProcessorRunner {
             return;
         }
         long endTime=System.nanoTime();
+        long nanos=endTime-startTime;
+        long micros=nanos/1000;
+        double millis=nanos/1_000_000.0;
         processCallback.onSuccess(output, endTime - startTime);
 
     }

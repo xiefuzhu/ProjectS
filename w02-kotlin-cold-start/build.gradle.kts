@@ -20,3 +20,8 @@ kotlin {
 tasks.test {
     useJUnitPlatform()
 }
+tasks.withType<JavaExec>().configureEach {
+    systemProperty("file.encoding", "UTF-8")
+    systemProperty("stdout.encoding", "UTF-8")
+    systemProperty("stderr.encoding", "UTF-8")
+}
